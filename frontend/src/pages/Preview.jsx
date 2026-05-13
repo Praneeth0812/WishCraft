@@ -84,74 +84,113 @@ function Preview() {
     )
   }
 
+  // GENERATE CANVAS
+
+  const generateCanvas = async () => {
+
+    return await html2canvas(
+      previewRef.current,
+      {
+        scale:3,
+        useCORS:true,
+        allowTaint:true,
+        backgroundColor:null
+      }
+    )
+  }
+
   // DOWNLOAD
 
-  const downloadGreeting = async () => {
+  const downloadGreeting =
+    async () => {
 
-    const canvas =
-      await html2canvas(
-        previewRef.current,
-        {
-          scale: 3,
-          useCORS: true
-        }
+    try {
+
+      const canvas =
+        await generateCanvas()
+
+      const image =
+        canvas.toDataURL(
+          "image/png"
+        )
+
+      const link =
+        document.createElement("a")
+
+      link.href = image
+
+      link.download =
+        "wishcraft-greeting.png"
+
+      link.click()
+
+    } catch (error) {
+
+      console.log(error)
+
+      alert(
+        "Failed to download image"
       )
-
-    const image =
-      canvas.toDataURL("image/png")
-
-    const link =
-      document.createElement("a")
-
-    link.href = image
-
-    link.download =
-      "greeting-card.png"
-
-    link.click()
+    }
   }
 
   // SHARE
 
-  const shareGreeting = async () => {
+  const shareGreeting =
+    async () => {
 
-    const canvas =
-      await html2canvas(
-        previewRef.current,
-        {
-          scale: 3,
-          useCORS: true
+    try {
+
+      const canvas =
+        await generateCanvas()
+
+      canvas.toBlob(
+        async (blob) => {
+
+        if (!blob) return
+
+        const file =
+          new File(
+            [blob],
+            "wishcraft-greeting.png",
+            {
+              type:"image/png"
+            }
+          )
+
+        if (
+          navigator.share &&
+          navigator.canShare?.({
+            files:[file]
+          })
+        ) {
+
+          await navigator.share({
+
+            title:
+            "WishCraft Greeting ✨",
+
+            text:
+            `Created using WishCraft 💌`,
+
+            files:[file]
+          })
+
         }
-      )
 
-    canvas.toBlob(async (blob) => {
+        else {
 
-      const file = new File(
-        [blob],
-        "greeting-card.png",
-        {
-          type:"image/png"
+          alert(
+            "Native sharing is not supported on this browser/device."
+          )
         }
-      )
 
-      if (navigator.canShare?.({ files:[file] })) {
+      })
 
-        await navigator.share({
+    } catch (error) {
 
-          title:"WishCraft Greeting ✨",
-
-          text:
-          `A personalized greeting created by ${user?.name} using WishCraft 💌`,
-
-          files:[file]
-        })
-
-      } else {
-
-        alert("Sharing not supported on this device")
-      }
-
-    })
+      console.log(error)
+    }
   }
 
   return (
@@ -419,6 +458,7 @@ function Preview() {
             }
             alt=""
             className="profileImage"
+            crossOrigin="anonymous"
           />
 
           {/* HEADING */}
